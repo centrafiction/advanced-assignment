@@ -1,17 +1,17 @@
 import java.io.IOException;
 import java.net.Socket;
 import java.util.Random;
+import java.util.concurrent.BlockingQueue;
 
 
 public class Triage implements Runnable
 {
-    private final Socket socket;
-    private Patient patient;
+    private BlockedQueue<Patient> queue;
+    private ER er;
 
-    public Triage(Socket socket) throws IOException
-    {
-        this.socket = socket;
-
+    public Triage(BlockingQueue<Patient> queue, ER er){
+        this.queue = queue;
+        this.er = er;
     }
 
     @Override
