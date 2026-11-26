@@ -6,14 +6,32 @@ import java.util.*;
 public class ER {
     private BlockingQueue<Patient> triageQueue;
 
+    private final int port = 8888;
+
     private List<Patient> major;
     private List<Patient> minor;
+    private Queue<LimboPatient> limbo;
+
+    private final int MAJOR_CAPACITY = 5;
+    private final int MINOR_CAPACITY = 10;
+
+    public synchronized int getMajorCount(){
+        return major.size();
+    }
+    public synchronized int getMinorCount(){
+        return minor.size();
+    }
+    public synchronized int getLimboCount(){
+        return limbo.size();
+    }
 
     public ER(){
         triageQueue = new LinkedBlockingQueue<>();
         major = new ArrayList<>();
         minor = new ArrayList<>();
+        limbo = new LinkedList<>();
     }
+
 
     /*
     This creates 2 triage objects in the same ER instance and same queue
@@ -28,5 +46,81 @@ public class ER {
     //Adds patient to the queue
     public void addPatient(Patient patient){
         triageQueue.add(patient);
+    }
+
+    public synchronized void sendWing(Patient patient, String wing){
+        System.out.println(patient.getFullName() + " assigned to " + wing);
+        if(wing.equals("Major")){
+            if(major.size() < MAJOR_CAPACITY) {
+                major.add(patient);
+            } else{
+                limbo.add(new LimboPatient(patient, wing));
+            }
+        } else if(wing.equals("Minor")){
+            if(minor.size() < MINOR_CAPACITY) {
+                minor.add(patient);
+            }else {
+                limbo.add(new LimboPatient(patient, wing));
+            }
+        }
+    }
+    /*
+    finishInvetsigation METHOD checks to see if the investigation is finished
+    then it removes the patient from the wing and moves a pateint from limbo to
+    the wing the need to go to
+    */
+    public synchronized void finishInvestiagtion(Patient patient, String wing){
+        if (wing.equals("Major")) {
+            major.remove(patient);
+        } else if (wing.equals("Minor")) {
+            minor.remove(patient);
+        }
+
+        moveOutLimbo(wing);
+    }
+
+    /*
+    moveOutLimbo METHOD
+    */
+    public synchronized void moveOutLimbo(String wing){
+        Iterator<LimboPatient> it = limbo.iterator();
+        while(it.hasNext()){
+            LimboPatient waiting = it.next();
+
+            if(waiting.getWing().equals(wing)){
+                if(wing.equals("Major") && major.size() < MAJOR_CAPACITY){
+                    major.add(waiting.getPatient());
+                } else if(wing.equals("Minor") && minor.size() < MINOR_CAPACITY){
+                    minor.add(waiting.getPatient());
+                } else {
+                    continue;
+                }
+                it.remove();
+                break;
+            }
+        }
+    }
+    public void RunServer(){
+        ServerSocket serverSocket = null;
+        try {
+            serverSocket = new ServerSocket(port);
+            System.out.println("Waiting for Incoming connections on port " + port);
+            while(true){
+                Socket clientSocket = serverSocket.accept();
+                System.out.println("Client connected on port " + port);
+                clientSocket.close();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    public static void main(String[] args) {
+
+        ER er = new ER();
+        er.startTriage();
+        er.RunServer();
+
     }
 }

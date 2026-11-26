@@ -6,7 +6,7 @@ import java.util.concurrent.BlockingQueue;
 
 public class Triage implements Runnable
 {
-    private BlockedQueue<Patient> queue;
+    private BlockingQueue<Patient> queue;
     private ER er;
 
     public Triage(BlockingQueue<Patient> queue, ER er){
@@ -19,20 +19,33 @@ public class Triage implements Runnable
         Random rand = new Random();
         try {
             while (true) {
+
                 Patient patient = queue.take();
                 int time = rand.nextInt(5,16);
                 Thread.sleep(time * 1000); //sleep is in milliseconds so make is seconds but also minutes in the demo
+
+                String wing = "";
+
                 switch(patient.getInjury()){
                     case "Chest Pain": // Major
+                        wing = "Major";
                         break;
                     case "Head Injury": // Major
+                        wing = "Major";
                         break;
                     case "Ankle Sprain": // Minor
+                        wing = "Minor";
                         break;
                     case "Fever": // Minor
+                        wing = "Minor";
                         break;
                     default:
+                        System.out.println("Unknown Injury: "+ patient.getInjury());
                         break;
+                }
+                if(!wing.isEmpty()){
+                    System.out.println(patient.getFullName() + " -> " + wing);
+                    er.sendWing(patient, wing);
                 }
             }
 
