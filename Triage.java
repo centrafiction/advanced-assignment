@@ -23,7 +23,7 @@ public class Triage implements Runnable
                 Patient patient = queue.take();
                 int time = rand.nextInt(5,16);
                 Thread.sleep(time * 1000); //sleep is in milliseconds so make is seconds but also minutes in the demo
-
+                //Thread.sleep(time);
                 String wing = "";
 
                 switch(patient.getInjury()){

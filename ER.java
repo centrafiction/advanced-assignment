@@ -2,6 +2,7 @@ import java.io.*;
 import java.net.*;
 import java.util.concurrent.*;
 import java.util.*;
+import java.time.LocalDateTime;
 
 public class ER {
     private BlockingQueue<Patient> triageQueue;
@@ -107,13 +108,47 @@ public class ER {
             System.out.println("Waiting for Incoming connections on port " + port);
             while(true){
                 Socket clientSocket = serverSocket.accept();
-                System.out.println("Client connected on port " + port);
+                System.out.println("Client connected on address " + clientSocket.getInetAddress());
+                BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+                String message;
+
+                while((message = in.readLine()) != null){
+                    System.out.println("Received " + message);
+
+                    String[] messageSplit = message.split(",");
+                    if(messageSplit[0].equals("AMBULANCE")){
+                        String name = messageSplit[1].trim();
+                        LocalDateTime dob = LocalDateTime.parse(messageSplit[2].trim());
+                        String injury = messageSplit[3].trim();
+
+                        Patient patient = new Patient(name, dob, injury);
+
+                        if(injury.equals("Chest Pain") || injury.equals("Head Injury")){
+                            sendWing(patient, "Major");
+                        } else if(injury.equals("Ankle Sprain") || injury.equals("Fever")){
+                            sendWing(patient, "Minor");
+                        }
+                    }
+                    else {
+
+                        String name = messageSplit[0].trim();
+                        LocalDateTime dob = LocalDateTime.parse(messageSplit[1].trim());
+                        String injury = messageSplit[2].trim();
+
+                        Patient patient = new Patient(name, dob, injury);
+
+                        addPatient(patient);
+                    }
+                }
                 clientSocket.close();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (SocketException e) {
+            System.out.println("Client disconnected on port " + port);
         }
-    }
+        catch(IOException e){e.printStackTrace();}
+        }
+
 
 
     public static void main(String[] args) {
