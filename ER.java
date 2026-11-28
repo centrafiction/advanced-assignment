@@ -101,14 +101,23 @@ public class ER {
             }
         }
     }
+
+    /*
+    RunServer()
+     */
     public void RunServer(){
         ServerSocket serverSocket = null;
         try {
             serverSocket = new ServerSocket(port);
             System.out.println("Waiting for Incoming connections on port " + port);
+
             while(true){
                 Socket clientSocket = serverSocket.accept();
                 System.out.println("Client connected on address " + clientSocket.getInetAddress());
+                Thread thread = new Thread(() -> checkClient(clientSocket));
+                thread.start();
+
+
                 BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
                 String message;
@@ -147,10 +156,46 @@ public class ER {
             System.out.println("Client disconnected on port " + port);
         }
         catch(IOException e){e.printStackTrace();}
+    }
+        public void checkClient(Socket clientSocket){
+        try{
+            BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+            String message;
+
+            while((message = in.readLine()) != null){
+                System.out.println("Received " + message);
+
+                String[] messageSplit = message.split(",");
+                if(messageSplit[0].equals("AMBULANCE")){
+                    String name = messageSplit[1].trim();
+                    LocalDateTime dob = LocalDateTime.parse(messageSplit[2].trim());
+                    String injury = messageSplit[3].trim();
+
+                    Patient patient = new Patient(name, dob, injury);
+
+                    if(injury.equals("Chest Pain") || injury.equals("Head Injury")){
+                        sendWing(patient, "Major");
+                    } else if(injury.equals("Ankle Sprain") || injury.equals("Fever")){
+                        sendWing(patient, "Minor");
+                    }
+                }
+                else {
+
+                    String name = messageSplit[0].trim();
+                    LocalDateTime dob = LocalDateTime.parse(messageSplit[1].trim());
+                    String injury = messageSplit[2].trim();
+
+                    Patient patient = new Patient(name, dob, injury);
+
+                    addPatient(patient);
+                }
+            }
+            clientSocket.close();
+        } catch (IOException e){
+            e.printStackTrace();
         }
-
-
-
+        }
     public static void main(String[] args) {
 
         ER er = new ER();

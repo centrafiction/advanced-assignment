@@ -38,6 +38,9 @@ public class Reception {
             while((s = patientFile.readLine()) != null){
                 //System.out.println("Reading patient: " + s); //Testing to see if it reads the patients
 
+                if(s.trim().isEmpty()){
+                    continue;
+                }
                 String[] patientDetails = s.split(",");
                 String fullName = patientDetails[0].replace("\"", "").trim();
                 String dateOfBirth = patientDetails[1].replace("\"", "").trim();

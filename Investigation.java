@@ -1,0 +1,64 @@
+import java.util.Random;
+
+public class Investigation implements Runnable {
+    private Patient patient;
+    private ER er;
+    private String wing;
+
+    public Investigation(Patient patient, ER er, String wing) {
+        this.patient = patient;
+        this.er = er;
+        this.wing = wing;
+    }
+
+    @Override
+    public void run() {
+        Random rand = new Random();
+        int time = 0;
+        String outcome = "";
+        int chance = rand.nextInt(100);
+        switch (patient.getInjury()) {
+            case "Head Injury": {
+                time = 60;
+                outcome = "Observation";
+                break;
+            }
+            case "Chest Pain": {
+                time = rand.nextInt(121) + 60;
+                if(chance < 10){
+                    outcome = "24-Hour Observation";
+                } else if (chance < 20) {
+                    outcome = "Moved Wards";
+                }else {
+                    outcome = "Discharged";
+                }
+                break;
+            }
+            case "Ankle Sprain": {
+                time = rand.nextInt(121) + 120;
+                if(chance < 20){
+                    outcome = "Moved Wards";
+                } else{
+                    outcome = "Discharged";
+                }
+                break;
+            }
+            case "Fever": {
+                time = 60;
+                if(chance < 10){
+                    outcome = "24-Hour Observation";
+                }else {
+                    outcome = "Discharged";
+                }
+                break;
+            }
+            System.out.println(patient.getFullName() + "->" + outcome);
+            try {
+                Thread.sleep(time * 1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+}

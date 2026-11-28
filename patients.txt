@@ -1,2 +1,13 @@
   "John Smith", "2001-10-13 13:56", "Head Injury"
   "Jake Lowry", "2005-06-03 23:56", "Chest Pain"
+  "Chai Latte", "2005-12-30 09:06", "Ankle Sprain"
+  "Kylie Che", "2006-05-19 16:10", "Fever"
+  "Lite Sawyer", "2017-01-03 21:00", "Fever"
+  "Tencra Noticf", "2005-01-27 03:56", "Head Injury"
+  "Aimee Emame", "2025-06-03 01:56", "Chest Pain"
+  "Lebron James", "1984-12-30 05:23", "Chest Pain"
+  "Tyrell Jackson", "2023-09-05 18:24", "Fever"
+  "Charles Dickinson", "1945-04-21 00:56", "Ankle Sprain"
+  "Anya Inni", "2004-07-27 16:08", "Fever"
+  "Camie Rynn", "2008-07-08 15:36", "Fever"
+
