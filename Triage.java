@@ -44,7 +44,7 @@ public class Triage implements Runnable
                         break;
                 }
                 if(!wing.isEmpty()){
-                    System.out.println(patient.getFullName() + " -> " + wing);
+                    //System.out.println(patient.getFullName() + " -> " + wing);
                     er.sendWing(patient, wing);
                 }
             }

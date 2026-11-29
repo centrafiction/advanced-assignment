@@ -20,7 +20,7 @@ public class Investigation implements Runnable {
         switch (patient.getInjury()) {
             case "Head Injury": {
                 time = 60;
-                outcome = "Observation";
+                outcome = "24-Hour Observation";
                 break;
             }
             case "Chest Pain": {
@@ -52,13 +52,14 @@ public class Investigation implements Runnable {
                 }
                 break;
             }
-            System.out.println(patient.getFullName() + "->" + outcome);
-            try {
-                Thread.sleep(time * 1000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
         }
+        try{
+            Thread.sleep(time * 1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return;
+        }
+        System.out.println(patient.getFullName() + " -> " + outcome);
+        er.finishInvestigation(patient, wing);
     }
 }

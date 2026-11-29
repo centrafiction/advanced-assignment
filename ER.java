@@ -54,12 +54,20 @@ public class ER {
         if(wing.equals("Major")){
             if(major.size() < MAJOR_CAPACITY) {
                 major.add(patient);
+                System.out.println(patient.getFullName() + " Sent to Major Incidents");
+
+                Thread thread = new Thread(new Investigation(patient, this, "Major"));
+                thread.start();
             } else{
                 limbo.add(new LimboPatient(patient, wing));
             }
         } else if(wing.equals("Minor")){
             if(minor.size() < MINOR_CAPACITY) {
                 minor.add(patient);
+                System.out.println(patient.getFullName() + " Sent to Minor Incidents");
+
+                Thread thread = new Thread(new Investigation(patient, this, "Minor"));
+                thread.start();
             }else {
                 limbo.add(new LimboPatient(patient, wing));
             }
@@ -70,13 +78,13 @@ public class ER {
     then it removes the patient from the wing and moves a pateint from limbo to
     the wing the need to go to
     */
-    public synchronized void finishInvestiagtion(Patient patient, String wing){
+    public synchronized void finishInvestigation(Patient patient, String wing){
         if (wing.equals("Major")) {
             major.remove(patient);
         } else if (wing.equals("Minor")) {
             minor.remove(patient);
         }
-
+        System.out.println("Investigation finished for: " + patient.getFullName());
         moveOutLimbo(wing);
     }
 
@@ -91,8 +99,13 @@ public class ER {
             if(waiting.getWing().equals(wing)){
                 if(wing.equals("Major") && major.size() < MAJOR_CAPACITY){
                     major.add(waiting.getPatient());
+
+                    Thread thread = new Thread(new Investigation(waiting.getPatient(),this,"Major"));
+                    thread.start();
                 } else if(wing.equals("Minor") && minor.size() < MINOR_CAPACITY){
                     minor.add(waiting.getPatient());
+                    Thread thread = new Thread(new Investigation(waiting.getPatient(),this,"Minor"));
+                    thread.start();
                 } else {
                     continue;
                 }
@@ -201,6 +214,7 @@ public class ER {
         ER er = new ER();
         er.startTriage();
         er.RunServer();
+
 
     }
 }
