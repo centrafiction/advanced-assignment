@@ -1,7 +1,7 @@
 import java.io.IOException;
 import java.net.Socket;
 import java.util.Random;
-import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.*;
 
 
 public class Triage implements Runnable
@@ -20,7 +20,13 @@ public class Triage implements Runnable
         try {
             while (true) {
 
-                Patient patient = queue.take();
+                Patient patient = queue.poll(1,  TimeUnit.SECONDS);
+                if(patient == null){
+                    if(er.isRunning()){
+                        break;
+                    }
+                    continue;
+                }
                 patient.setStatus("Being Triaged");
                 int time = rand.nextInt(5,16);
                 Thread.sleep(time * 1000); //sleep is in milliseconds so make is seconds but also minutes in the demo

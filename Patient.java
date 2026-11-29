@@ -21,6 +21,8 @@ public class Patient {
      */
     private String injury;
 
+    private String wing;
+
     private String status;
 
     private static AtomicInteger counter = new AtomicInteger(1);
@@ -60,6 +62,10 @@ public class Patient {
         return displayID;
     }
 
+    public String getWing() {
+        return wing;
+    }
+
     /**
      * Returns the patient's date of birth
      * @return
@@ -76,7 +82,12 @@ public class Patient {
         return statusTime;
     }
     public long getStatusTiming(){
-        return java.time.Duration.between(statusTime, LocalDateTime.now()).getSeconds();
+        LocalDateTime finishTime = LocalDateTime.now();
+        if(finishTime == null){
+            finishTime = LocalDateTime.now();
+        }
+
+        return java.time.Duration.between(statusTime, finishTime).getSeconds();
     }
     public long getTotalTiming(){
         LocalDateTime finishTime = completionTime;
@@ -131,6 +142,9 @@ public class Patient {
         }
     }
 
+    public void setWing(String wing) {
+        this.wing = wing;
+    }
 
     public Patient(String fullName, LocalDateTime dateOfBirth, String injury) {
         this.fullName = fullName;

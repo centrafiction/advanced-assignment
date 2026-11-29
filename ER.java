@@ -13,6 +13,9 @@ public class ER {
     private List<Patient> major;
     private List<Patient> minor;
     private Queue<LimboPatient> limbo;
+    private List<Thread> triageThreads = new ArrayList<>();
+
+    private volatile boolean running = false;
 
     private final int MAJOR_CAPACITY = 5;
     private final int MINOR_CAPACITY = 10;
@@ -40,8 +43,8 @@ public class ER {
      */
     public void startTriage(){
         for(int i = 0; i < 3; i++){
-            Triage nurse = new Triage(triageQueue, this);
-            Thread thread = new Thread(nurse);
+            Thread thread = new Thread(new Triage(triageQueue,this));
+            triageThreads.add(thread);
             thread.start();
         }
     }
@@ -51,8 +54,20 @@ public class ER {
         displayPatient();
         triageQueue.add(patient);
     }
+    public void triageWait(){
+        for(Thread thread : triageThreads){
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+        System.out.println("All nurses are occupied");
+    }
 
     public synchronized void sendWing(Patient patient, String wing){
+        patient.setWing(wing);
         if(!patientList.contains(patient)){
             patientList.add(patient);
         }
@@ -69,6 +84,7 @@ public class ER {
                 thread.start();
             } else{
                 limbo.add(new LimboPatient(patient, wing));
+                patient.setStatus("In Limbo");
             }
         } else if(wing.equals("Minor")){
             if(minor.size() < MINOR_CAPACITY) {
@@ -130,14 +146,49 @@ public class ER {
         }
     }
 
-    /*
-    RunServer()
-     */
+    public void investigationWaiting(){
+        while(true){
+            synchronized (this){
+                if(major.isEmpty() && minor.isEmpty() && limbo.isEmpty()){
+                    break;
+                }
+            }
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        System.out.println("All Investigations Completed.");
+    }
+
+
     public void RunServer(){
         ServerSocket serverSocket = null;
         try {
             serverSocket = new ServerSocket(port);
+            ServerSocket serverSocket2 = serverSocket;
             System.out.println("Waiting for Incoming connections on port " + port);
+
+            Thread shutdownThread = new Thread(() -> {
+                while(!running){
+                    try{
+                        Thread.sleep(100);
+                    }  catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return;
+                    }
+                }
+                triageWait();
+
+                try{
+                    serverSocket2.close();
+                } catch (IOException e){
+                    e.printStackTrace();
+                }
+                investigationWaiting();
+            });
+            shutdownThread.start();
 
             while(true){
                 Socket clientSocket = serverSocket.accept();
@@ -145,40 +196,6 @@ public class ER {
                 Thread thread = new Thread(() -> checkClient(clientSocket));
                 thread.start();
 
-
-                BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-
-                String message;
-
-                while((message = in.readLine()) != null){
-                    System.out.println("Received " + message);
-
-                    String[] messageSplit = message.split(",");
-                    if(messageSplit[0].equals("AMBULANCE")){
-                        String name = messageSplit[1].trim();
-                        LocalDateTime dob = LocalDateTime.parse(messageSplit[2].trim());
-                        String injury = messageSplit[3].trim();
-
-                        Patient patient = new Patient(name, dob, injury);
-
-                        if(injury.equals("Chest Pain") || injury.equals("Head Injury")){
-                            sendWing(patient, "Major");
-                        } else if(injury.equals("Ankle Sprain") || injury.equals("Fever")){
-                            sendWing(patient, "Minor");
-                        }
-                    }
-                    else {
-
-                        String name = messageSplit[0].trim();
-                        LocalDateTime dob = LocalDateTime.parse(messageSplit[1].trim());
-                        String injury = messageSplit[2].trim();
-
-                        Patient patient = new Patient(name, dob, injury);
-
-                        addPatient(patient);
-                    }
-                }
-                clientSocket.close();
             }
         } catch (SocketException e) {
             System.out.println("Client disconnected on port " + port);
@@ -186,6 +203,7 @@ public class ER {
         catch(IOException e){e.printStackTrace();}
     }
         public void checkClient(Socket clientSocket){
+        boolean isReception = false;
         try{
             BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
@@ -209,7 +227,7 @@ public class ER {
                     }
                 }
                 else {
-
+                    isReception = true;
                     String name = messageSplit[0].trim();
                     LocalDateTime dob = LocalDateTime.parse(messageSplit[1].trim());
                     String injury = messageSplit[2].trim();
@@ -220,11 +238,19 @@ public class ER {
                 }
             }
             clientSocket.close();
+            if(isReception){
+                running = true;
+                System.out.println("Reception is finished sending patients over.");
+            }
         } catch (IOException e){
             e.printStackTrace();
         }
     }
+    public boolean isRunning(){
+        return running;
+    }
     public synchronized void displayPatient(){
+        /*
         System.out.println("ID: " + " Patient Name: " + " Status:  " + "     HOSPITAL DASHBOARD");
         for(Patient patient : patientList){
             System.out.println(patient.getDisplayID() + "   | "
@@ -233,6 +259,72 @@ public class ER {
                     + patient.getStatusTiming() + "/"
                     + patient.getTotalTiming() + "]"
             );
+        }
+         */
+        System.out.println("======================= ER DASHBOARD ==============================");
+
+        for (Patient patient : patientList){
+                System.out.println(patient.getDisplayID() + "   | "
+                        + patient.getFullName() + "  | "
+                        + patient.getStatus() + "  | ["
+                        + patient.getStatusTiming() + "/"
+                        + patient.getTotalTiming() + "]"
+                );
+        }
+        System.out.println("\n=================== AWAITING TRIAGE ============================");
+
+        for (Patient patient : patientList){
+            if(patient.getStatus().equals("Awaiting Triage")){
+                System.out.println(patient.getDisplayID() + "   | "
+                        + patient.getFullName() + "  | "
+                        + patient.getStatus() + "  |"
+                );
+            }
+        }
+
+        System.out.println("\n=================== BEING TRIAGED =============================");
+
+        for (Patient patient : patientList){
+            if(patient.getStatus().equals("Being Triaged")){
+                System.out.println(patient.getDisplayID() + "   | "
+                        + patient.getFullName() + "  | "
+                        + patient.getStatus() + "  |"
+                );
+            }
+        }
+        System.out.println("\n=================== BEING INVESTIGATED ============================");
+
+        for (Patient patient : patientList){
+            if(patient.getStatus().equals("Being Investigated")){
+                System.out.println(patient.getDisplayID() + "   | "
+                        + patient.getFullName() + " |"
+                        + patient.getStatus() + "| "
+                        + patient.getWing() + " Incidents|"
+                );
+            }
+        }
+
+        System.out.println("\n=================== IN LIMBO ====================================");
+
+        for (Patient patient : patientList){
+            if(patient.getStatus().equals("In Limbo")){
+                System.out.println(patient.getDisplayID() + "   | "
+                        + patient.getFullName() + "  | "
+                        + patient.getStatus() + " |"
+                );
+            }
+        }
+        System.out.println("\n =================== FINAL OUTCOME ===============================");
+
+        for (Patient patient : patientList){
+            if(patient.getStatus().equals("Discharged")||patient.getStatus().equals("24-Hour Observation")||patient.getStatus().equals("Moved Wings")){
+                System.out.println(patient.getDisplayID() + "   | "
+                        + patient.getFullName() + "  | "
+                        + patient.getStatus() + "  | ["
+                        + patient.getStatusTiming() + "/"
+                        + patient.getTotalTiming() + "]"
+                );
+            }
         }
         System.out.println("===================================================================");
     }
