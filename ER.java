@@ -9,6 +9,7 @@ public class ER {
 
     private final int port = 8888;
 
+    private List<Patient> patientList = new ArrayList<>();
     private List<Patient> major;
     private List<Patient> minor;
     private Queue<LimboPatient> limbo;
@@ -46,15 +47,23 @@ public class ER {
     }
     //Adds patient to the queue
     public void addPatient(Patient patient){
+        patientList.add(patient);
+        displayPatient();
         triageQueue.add(patient);
     }
 
     public synchronized void sendWing(Patient patient, String wing){
-        System.out.println(patient.getFullName() + " assigned to " + wing);
+        if(!patientList.contains(patient)){
+            patientList.add(patient);
+        }
+
+        //System.out.println(patient.getFullName() + " assigned to " + wing);
         if(wing.equals("Major")){
             if(major.size() < MAJOR_CAPACITY) {
                 major.add(patient);
                 System.out.println(patient.getFullName() + " Sent to Major Incidents");
+
+                patient.setStatus("Being Investigated");
 
                 Thread thread = new Thread(new Investigation(patient, this, "Major"));
                 thread.start();
@@ -66,11 +75,15 @@ public class ER {
                 minor.add(patient);
                 System.out.println(patient.getFullName() + " Sent to Minor Incidents");
 
+                patient.setStatus("Being Investigated");
+
                 Thread thread = new Thread(new Investigation(patient, this, "Minor"));
                 thread.start();
             }else {
                 limbo.add(new LimboPatient(patient, wing));
+                patient.setStatus("In Limbo");
             }
+            displayPatient();
         }
     }
     /*
@@ -78,7 +91,8 @@ public class ER {
     then it removes the patient from the wing and moves a pateint from limbo to
     the wing the need to go to
     */
-    public synchronized void finishInvestigation(Patient patient, String wing){
+    public synchronized void finishInvestigation(Patient patient, String wing, String outcome){
+        patient.setStatus(outcome);
         if (wing.equals("Major")) {
             major.remove(patient);
         } else if (wing.equals("Minor")) {
@@ -99,11 +113,12 @@ public class ER {
             if(waiting.getWing().equals(wing)){
                 if(wing.equals("Major") && major.size() < MAJOR_CAPACITY){
                     major.add(waiting.getPatient());
-
+                    waiting.getPatient().setStatus("Being Investigated");
                     Thread thread = new Thread(new Investigation(waiting.getPatient(),this,"Major"));
                     thread.start();
                 } else if(wing.equals("Minor") && minor.size() < MINOR_CAPACITY){
                     minor.add(waiting.getPatient());
+                    waiting.getPatient().setStatus("Being Investigated");
                     Thread thread = new Thread(new Investigation(waiting.getPatient(),this,"Minor"));
                     thread.start();
                 } else {
@@ -208,11 +223,40 @@ public class ER {
         } catch (IOException e){
             e.printStackTrace();
         }
+    }
+    public synchronized void displayPatient(){
+        System.out.println("ID: " + " Patient Name: " + " Status:  " + "     HOSPITAL DASHBOARD");
+        for(Patient patient : patientList){
+            System.out.println(patient.getDisplayID() + "   | "
+                    + patient.getFullName() + "  | "
+                    + patient.getStatus() + "  | ["
+                    + patient.getStatusTiming() + "/"
+                    + patient.getTotalTiming() + "]"
+            );
         }
+        System.out.println("===================================================================");
+    }
+
+    public void startDashBoard(){
+        Thread dashboardthread = new Thread(() -> {
+            while(true){
+                try{
+                    Thread.sleep(1000);
+                    displayPatient();
+                } catch(InterruptedException e){
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        });
+        dashboardthread.start();
+    }
+
     public static void main(String[] args) {
 
         ER er = new ER();
         er.startTriage();
+        er.startDashBoard();
         er.RunServer();
 
 

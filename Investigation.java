@@ -60,6 +60,6 @@ public class Investigation implements Runnable {
             return;
         }
         System.out.println(patient.getFullName() + " -> " + outcome);
-        er.finishInvestigation(patient, wing);
+        er.finishInvestigation(patient, wing, outcome);
     }
 }

@@ -10,4 +10,14 @@
   "Charles Dickinson", "1945-04-21 00:56", "Ankle Sprain"
   "Anya Inni", "2004-07-27 16:08", "Fever"
   "Camie Rynn", "2008-07-08 15:36", "Fever"
+  "Lin Lie", "2004-04-13 14:35", "Ankle Sprain"
+  "Ami Han", "2003-10-13 00:00, "Chest Pain
+  "Lunella Lafayette", "2015-07-28 12:21", "Ankle Sprain"
+  "Miles Morales", "2005-10-27 23:00", "Head Injury"
+  "Darren Watkins", "2005-01-21 14:10", "Chest Pain"
+  "Miku Hatsune", "2008-12-12 12:12", "Chest Pain"
+  "Yuu Narukami", "1994-12-25 10:54", "Fever"
+  "Chie Satonaka", "1994-07-30 11:47", "Chest Pain"
+  "Yosuke Hanamura", "1994-06-22 09:16", "Head Injury"
+  "Yukiko Amagi", "1994-12-08 23:09", "Ankle Sprain"
 

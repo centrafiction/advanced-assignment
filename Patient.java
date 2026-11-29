@@ -1,5 +1,6 @@
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Represents a hospital patient containing
@@ -20,6 +21,16 @@ public class Patient {
      */
     private String injury;
 
+    private String status;
+
+    private static AtomicInteger counter = new AtomicInteger(1);
+
+    private String internalID;
+    private int displayID;
+    private LocalDateTime arrivalTime;
+    private LocalDateTime statusTime;
+    private LocalDateTime completionTime;
+
     //Getters
 
     /**
@@ -38,13 +49,44 @@ public class Patient {
         return injury;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
+    public String getInternalID() {
+        return internalID;
+    }
+    public int getDisplayID() {
+        return displayID;
+    }
+
     /**
      * Returns the patient's date of birth
      * @return
      */
+
     public LocalDateTime getDateOfBirth() {
         return dateOfBirth;
     }
+
+    public LocalDateTime getArrivalTime() {
+        return arrivalTime;
+    }
+    public LocalDateTime getStatusTime() {
+        return statusTime;
+    }
+    public long getStatusTiming(){
+        return java.time.Duration.between(statusTime, LocalDateTime.now()).getSeconds();
+    }
+    public long getTotalTiming(){
+        LocalDateTime finishTime = completionTime;
+
+        if (finishTime == null) {
+            finishTime = LocalDateTime.now();
+        }
+        return java.time.Duration.between(arrivalTime, finishTime).getSeconds();
+    }
+
     //Setters
 
     /**
@@ -79,9 +121,25 @@ public class Patient {
      * @param injury    What type of injury the patient has
 
      */
+
+    public void setStatus(String status) {
+        this.status = status;
+        this.statusTime = LocalDateTime.now();
+
+        if(status.equals("Discharged") || status.equals("24-Hour Observation")){
+            this.completionTime = LocalDateTime.now();
+        }
+    }
+
+
     public Patient(String fullName, LocalDateTime dateOfBirth, String injury) {
         this.fullName = fullName;
         this.dateOfBirth = dateOfBirth;
         this.injury = injury;
+        this.status = "Awaiting Triage";
+        this.displayID = counter.getAndIncrement();
+        this.internalID = UUID.randomUUID().toString().replace("-", "").toUpperCase();
+        this.arrivalTime = LocalDateTime.now();
+        this.statusTime = arrivalTime;
     }
 }
