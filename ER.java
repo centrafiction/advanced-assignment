@@ -15,6 +15,8 @@ public class ER {
     private Queue<LimboPatient> limbo;
     private List<Thread> triageThreads = new ArrayList<>();
 
+    private Thread dashboardThread;
+
     private volatile boolean running = false;
 
     private final int MAJOR_CAPACITY = 5;
@@ -84,6 +86,7 @@ public class ER {
                 thread.start();
             } else{
                 limbo.add(new LimboPatient(patient, wing));
+                patient.startLimbo();
                 patient.setStatus("In Limbo");
             }
         } else if(wing.equals("Minor")){
@@ -97,6 +100,7 @@ public class ER {
                 thread.start();
             }else {
                 limbo.add(new LimboPatient(patient, wing));
+                patient.startLimbo();
                 patient.setStatus("In Limbo");
             }
             displayPatient();
@@ -140,6 +144,7 @@ public class ER {
                 } else {
                     continue;
                 }
+                waiting.getPatient().finishLimbo();
                 it.remove();
                 break;
             }
@@ -187,6 +192,8 @@ public class ER {
                     e.printStackTrace();
                 }
                 investigationWaiting();
+                dashboardThread.interrupt();
+                printStats();
             });
             shutdownThread.start();
 
@@ -317,7 +324,7 @@ public class ER {
         System.out.println("\n =================== FINAL OUTCOME ===============================");
 
         for (Patient patient : patientList){
-            if(patient.getStatus().equals("Discharged")||patient.getStatus().equals("24-Hour Observation")||patient.getStatus().equals("Moved Wings")){
+            if(patient.getStatus().equals("Discharged")||patient.getStatus().equals("24-Hour Observation")||patient.getStatus().equals("Moved Wards")){
                 System.out.println(patient.getDisplayID() + "   | "
                         + patient.getFullName() + "  | "
                         + patient.getStatus() + "  | ["
@@ -330,10 +337,11 @@ public class ER {
     }
 
     public void startDashBoard(){
-        Thread dashboardthread = new Thread(() -> {
+        dashboardThread = new Thread(() -> {
             while(true){
                 try{
                     Thread.sleep(1000);
+                    clearScreen();
                     displayPatient();
                 } catch(InterruptedException e){
                     Thread.currentThread().interrupt();
@@ -341,7 +349,52 @@ public class ER {
                 }
             }
         });
-        dashboardthread.start();
+        dashboardThread.start();
+    }
+
+    public void printStats(){
+        int majorCounter = 0;
+        int minorCounter = 0;
+        int limboIncidents = 0;
+
+        long majorTotalTime = 0;
+        long minorTotalTime = 0;
+        long limboTotalTime = 0;
+
+        for(Patient patient : patientList){
+            if (patient.getWing().equals("Major")){
+                majorCounter++;
+                majorTotalTime += patient.getTotalTiming();
+            } else if(patient.getWing().equals("Minor")){
+                minorCounter++;
+                minorTotalTime += patient.getTotalTiming();
+            }
+            limboIncidents += patient.getLimboEntrants();
+            limboTotalTime += patient.getTotalLimboTime();
+        }
+        double majorAvgTime = 0;
+        double minorAvgTime = 0;
+
+        if(majorCounter > 0){
+            majorAvgTime = (double) majorTotalTime / majorCounter;
+        }
+        if(minorCounter > 0){
+            minorAvgTime = (double) minorTotalTime / minorCounter;
+        }
+
+        System.out.println("\n========== FINAL ER STATISTICS =========");
+        System.out.println("Number of patients seen today:        " + patientList.size());
+        System.out.println("Number of patients in the Major Ward: " + majorCounter);
+        System.out.println("Number of patients in the Minor Ward: " + minorCounter);
+        System.out.println("Average Major Ward Completion Time: " + majorAvgTime);
+        System.out.println("Average Minor Ward Completion Time: " + minorAvgTime);
+        System.out.println("Number of Limbo Incidents:          " + limboIncidents);
+        System.out.println("Total time spent in limbo:          " + limboTotalTime);
+    }
+
+    public void clearScreen(){
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
     }
 
     public static void main(String[] args) {

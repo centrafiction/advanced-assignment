@@ -29,6 +29,11 @@ public class Patient {
 
     private String internalID;
     private int displayID;
+
+    private LocalDateTime limboStartTime;
+    private long totalLimboTime;
+    private int limboEntrants;
+
     private LocalDateTime arrivalTime;
     private LocalDateTime statusTime;
     private LocalDateTime completionTime;
@@ -137,13 +142,31 @@ public class Patient {
         this.status = status;
         this.statusTime = LocalDateTime.now();
 
-        if(status.equals("Discharged") || status.equals("24-Hour Observation")){
+        if(status.equals("Discharged") || status.equals("24-Hour Observation") || status.equals("Moved Wards")){
             this.completionTime = LocalDateTime.now();
         }
     }
 
     public void setWing(String wing) {
         this.wing = wing;
+    }
+
+    public void startLimbo() {
+        limboStartTime = LocalDateTime.now();
+        limboEntrants = counter.incrementAndGet();
+    }
+    public void finishLimbo() {
+        if(limboStartTime != null){
+            totalLimboTime += java.time.Duration.between(limboStartTime, LocalDateTime.now()).getSeconds();
+            limboStartTime = null;
+        }
+    }
+
+    public long getTotalLimboTime() {
+        return totalLimboTime;
+    }
+    public int getLimboEntrants() {
+        return limboEntrants;
     }
 
     public Patient(String fullName, LocalDateTime dateOfBirth, String injury) {

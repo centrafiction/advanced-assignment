@@ -20,5 +20,5 @@
   "Chie Satonaka", "1994-07-30 11:47", "Chest Pain"
   "Yosuke Hanamura", "1994-06-22 09:16", "Head Injury"
   "Yukiko Amagi", "1994-12-08 23:09", "Ankle Sprain"
-  "Kasane Teto", "2001-09-11 08:56", "White"
+
 
