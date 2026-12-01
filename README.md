@@ -1,18 +1,88 @@
+# Virtual ER Simulation (CE303)
+
+This project is a simulated hospital ER environment. It handles patients coming through from either an Ambulance or the Reception.
+<br> It processes them and then send them to be triaged and will assign them a wing to go to for proper investigation to their problem.
+<br> <br> The server runs on the port 8888
+## 1. Compiling 
+
+You must compile the program in the terminal before you run the program. 
+<br> You will have to recompile if you make any changes to the source code.
+``` bash
+    javac *.java
+```
+
+## 2. Class
+| Classes       | Purpose                                                                                                                         |
+|---------------|---------------------------------------------------------------------------------------------------------------------------------|
+| Patient       | Contains the Patient's information                                                                                              |
+| Investigation | Checks injury and gives out treatment outcome                                                                                   |
+| Ambulance     | Client connection that allows Patient to skip Triage                                                                            |
+| Reception     | Client connection that adds patients to the main server either from a file or from user input                                   |
+| Triage        | Tells the Reception about incoming patients, gets the patient seen and sent to the right ward                                   |
+| ER            | Server Connection that keeps track of the whole department, listens to Triage and Ambulance to know where to place the patients |
+| LimboPatient  | A wrapper class that checks if a patient is in Limbo                                                                            |
+    
+    
+## 3. Command Line Usage
+### Starting the ER Server
+First, you have to compile the source code then start the server.
+``` bash
+    javac *.java
+```
+```bash
+    java ER
+```
+
+#### Server started
+When the server starts successfully, it should display the message:
+```bash
+Waiting for Incoming connections on port 8888
+
+```
+Once the server has been started, it can be connected with two clients 
+being:<br> Ambulance and Reception
+
+### Ambulance Input
+Ambulance allows incoming patients to bypass the Triage stage 
+and be sent directly to the appropriate ward. <br>
+
+<br> The input format is:
+
+```bash
+    "FirstName LastName" "YYYY-MM-DDTHH:MM" "Injury"
+```
+The letter T is required for separating the date from the time.<br>
+<br> For Example:
+
+```bash
+    java Ambulance "Jason Duval" "1999-01-20T23:52" "Fever"
+```
 
 
+### Reception Input
+Rception supports two modes of operation: using a file or entering patient records manually:
 
+#### Using a file
+Pass the filename as an argument:
 
+```bash
+    java Reception "filename.txt"
+```
+This reads the patient data off the file and adds to the patient queue.
+#### Manual Input
+Run Reception without any arguments
+```bash
+    java Reception
+```
+You are able to input patient records directly into the Terminal. <br>
 
-Reception input format:
-"FName LName", "YYYY-MM-DD SPACE HH:MM", "Injury"
+<br> Example:
 
-Ambulance input format:
-"FName LName" "yyyy-mm-ddThh:mm" "Injury"
+```bash
+    "FirstName LastName", "YYYY-MM-DD HH:MM", "Injury"
+```
+Unlike Ambulance's input, date and time is separated by a space instead of T.
 
-(Two very different inputs)
-
-"Nanako Dojima", "2004-10-04 06:07", "Head Injury" (Reception User Input TEST)
-
-DO THE RECPETION INPUTS BEFORE AMBULANCE
-
-"Kasane Teto", "2001-09-11 08:56", "White"
+## 4. Notable Features
+## 5. Known Limitations
+## 6. Self Reflection

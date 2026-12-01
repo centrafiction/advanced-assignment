@@ -268,7 +268,7 @@ public class ER {
             );
         }
          */
-        System.out.println("======================= ER DASHBOARD ==============================");
+        System.out.println("======================= ER DASHBOARD ============================== \n PATIENT DETAILS ");
 
         for (Patient patient : patientList){
                 System.out.println(patient.getDisplayID() + "   | "
@@ -321,15 +321,14 @@ public class ER {
                 );
             }
         }
-        System.out.println("\n =================== FINAL OUTCOME ===============================");
+        System.out.println("\n=================== FINAL OUTCOME ===============================");
 
         for (Patient patient : patientList){
             if(patient.getStatus().equals("Discharged")||patient.getStatus().equals("24-Hour Observation")||patient.getStatus().equals("Moved Wards")){
                 System.out.println(patient.getDisplayID() + "   | "
                         + patient.getFullName() + "  | "
-                        + patient.getStatus() + "  | ["
-                        + patient.getStatusTiming() + "/"
-                        + patient.getTotalTiming() + "]"
+                        + patient.getStatus() + "  |"
+                        + patient.getTotalTiming() + " minutes"
                 );
             }
         }
