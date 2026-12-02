@@ -106,6 +106,8 @@ One of the most challenging parts was the ER class and getting the sockets worki
 as creating that whole file took way longer than I expected it would have since it has to pass a lot of stuff back and forth 
 and also has many methods to keep track of. Thankfully, having it on a github repository allowed me to <br>
 keep track of what parts I had already worked on and older versions to go back to when I broke a part of it. <br>
-A part  I am proud of is having the ```LimboPatient``` wrapper class because the Limbo queue be in effect but mainly I am proud it because <br>
-of the 
+<br>
+A part  I am proud of is having the ```LimboPatient``` wrapper class because it allows for the Limbo queue to be in effect but mainly I am proud it because
+of having it and ```Investigation``` allowed for easier access between the files as I wouldn't have to read long files to find the small issue
+I would need to change
 <br>
