@@ -18,7 +18,7 @@ You must compile the program in the terminal before you run the program.
 | Investigation | Checks injury and gives out treatment outcome                                                                             |
 | Ambulance     | Client connection that allows Patient to skip Triage                                                                      |
 | Reception     | Client connection that adds patients to the main server either from a file or from user input                             |
-| Triage        | Tells the Reception about incoming patients, gets the patient seen and sent to the right ward                             |
+| Triage        | Processes incoming patients, gets the patient seen and assigns them to the right ward                                     |
 | ER            | Main server that keeps track of the whole department, listens to Triage and Ambulance to know where to place the patients |
 | LimboPatient  | A wrapper class that stores a Patient object along with the ward they are waiting to enter.                               |
     
@@ -60,18 +60,18 @@ The letter T is required for separating the date from the time.<br>
 
 
 ### Reception Input
-Rception supports two modes of operation: using a file or entering patient records manually:
+Reception supports two modes of operation: using a file or entering patient records manually:
 
 #### Using a file
 Pass the filename as an argument:
 
-```bash
+```
     java Reception "filename.txt"
 ```
 This reads the patient data off the file and adds to the patient queue.
 #### Manual Input
 Run Reception without any arguments
-```bash
+```
     java Reception
 ```
 You are able to input patient records directly into the Terminal. <br>
@@ -84,12 +84,13 @@ You are able to input patient records directly into the Terminal. <br>
 Unlike Ambulance's input, date and time is separated by a space instead of T.
 
 ## 4. Notable Features
-- <b> Multithreading </b> - It allows three triage nurses to work on patients concurrently.
-- <b> Multiple Connections </b> - The server can handle multiple connections 
-- <b> Wing Management </b> - Patients are assigned to Major and Minor wings depending on their injury.
-- <b> Ambulance Admission </b> - Ambulance can admit Patients to wings by skipping the Triaging process.
-- <b> Limbo Queue </b> - Patients are placed in Limbo to wait for a cubicle when the cubicles are full while waiting.
-- <b> Final Statistics </b> - After the simulation ends, the server displays stats such as the patient numbers, Limbo information and average wing completion time.
+- **Multithreading** - It allows three triage nurses to work on patients concurrently.
+- **Multiple Connections** - The server can handle multiple connections 
+- **Wing Management** - Patients are assigned to Major and Minor wings depending on their injury.
+- **Ambulance Admission** - Ambulance can admit Patients to wings by skipping the Triaging process.
+- **Live Dashboard** - A live dashboard to show what is happening to each patient in real time.
+- **Limbo Queue** - Patients are placed in Limbo to wait for a cubicle when the wards are full.
+- **Final Statistics** - After the simulation ends, the server displays stats such as the patient numbers, Limbo information and average wing completion time.
 ## 5. Known Limitations
 The Virtual ER Simulation can only process the Injuries listed in the ``` Triage.java ``` file which are:
 - Chest Pain
@@ -97,7 +98,7 @@ The Virtual ER Simulation can only process the Injuries listed in the ``` Triage
 - Ankle Sprain
 - Fever
 
-The investigation times are simulated so that it can be tested instead of having to wait the real times a hospital would
+The investigation times are simulated and shortened so that it can be tested instead of having to wait the real times a hospital would
 ## 6. Self Reflection
 Working on this project has helped me improve my understanding of Java <br> 
 especially with multithreading, the use of socket connections and simultaneous data handling <br>
@@ -107,8 +108,8 @@ as creating that whole file took way longer than I expected it would have since 
 and also has many methods to keep track of. Thankfully, having it on a github repository allowed me to <br>
 keep track of what parts I had already worked on and older versions to go back to when I broke a part of it. <br>
 <br>
-A part  I am proud of is having the ```LimboPatient``` wrapper class because it allows for the Limbo queue to be in effect but mainly I am proud it because
-of having it and ```Investigation``` allowed for easier access between the files as I wouldn't have to read long files to find the small issue
+One part I am proud of is having the ```LimboPatient``` wrapper class because it allows for the Limbo queue to be in effect but mainly I am proud of it because
+of having both it and ```Investigation``` allowed for easier access between the files as I wouldn't have to read long files to find the small issue
 I would need to change <br>
 <br>
 I now have a better understanding of client-server communication and synchronisation between threads which will help me in the future with programming.
