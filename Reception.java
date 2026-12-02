@@ -3,10 +3,25 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.net.Socket;
 
-
+/**
+ * Represents a Reception client that sends patient information
+ *  to the ER server to get Triaged
+ */
 
 public class Reception {
+    /**
+     * The port used to connect to the server
+     */
     private static final int port = 8888;
+
+    /**
+     * Client connects to the ER server and sends patient information
+     * received through either the terminal or reading a file
+     *
+     * @param args A filename containing patient information or
+     *             if no arguments are provided,
+     *             patient information is read from the terminal
+     */
     public static void main(String[] args) {
         BufferedReader patientFile;
         Socket socket;
@@ -36,7 +51,6 @@ public class Reception {
         try{
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
             while((s = patientFile.readLine()) != null){
-                //System.out.println("Reading patient: " + s); //Testing to see if it reads the patients
 
                 if(s.trim().isEmpty()){
                     continue;

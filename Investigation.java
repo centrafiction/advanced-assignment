@@ -1,16 +1,30 @@
 import java.util.Random;
 
+/**
+ *  Represents
+ */
 public class Investigation implements Runnable {
+
     private Patient patient;
     private ER er;
     private String wing;
 
+    /**
+     * Constructs an Investigation object with the Patient, Hospital wing and the ER server
+     *
+     * @param patient The Patient to associate with this Investigation
+     * @param er The main ER server socket
+     * @param wing The hospital wing the patient is in
+     */
     public Investigation(Patient patient, ER er, String wing) {
         this.patient = patient;
         this.er = er;
         this.wing = wing;
     }
 
+    /**
+     *
+     */
     @Override
     public void run() {
         Random rand = new Random();

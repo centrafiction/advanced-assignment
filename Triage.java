@@ -3,7 +3,9 @@ import java.net.Socket;
 import java.util.Random;
 import java.util.concurrent.*;
 
-
+/**
+ * Represents
+ */
 public class Triage implements Runnable
 {
     private BlockingQueue<Patient> queue;

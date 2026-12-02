@@ -65,13 +65,13 @@ Reception supports two modes of operation: using a file or entering patient reco
 #### Using a file
 Pass the filename as an argument:
 
-```
+```bash
     java Reception "filename.txt"
 ```
 This reads the patient data off the file and adds to the patient queue.
 #### Manual Input
 Run Reception without any arguments
-```
+```bash
     java Reception
 ```
 You are able to input patient records directly into the Terminal. <br>
