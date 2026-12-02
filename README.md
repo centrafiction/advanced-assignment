@@ -11,7 +11,7 @@ You must compile the program in the terminal before you run the program.
     javac *.java
 ```
 
-## 2. Class
+## 2. Classes
 | Classes       | Purpose                                                                                                                   |
 |---------------|---------------------------------------------------------------------------------------------------------------------------|
 | Patient       | Contains the Patient's information                                                                                        |
