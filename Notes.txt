@@ -15,3 +15,15 @@ DO THE RECPETION INPUTS BEFORE AMBULANCE
 3> Running it
 4. Reception User Input and File
 5. Ambulance Input
+
+        /*
+        System.out.println("ID: " + " Patient Name: " + " Status:  " + "     HOSPITAL DASHBOARD");
+        for(Patient patient : patientList){
+            System.out.println(patient.getDisplayID() + "   | "
+                    + patient.getFullName() + "  | "
+                    + patient.getStatus() + "  | ["
+                    + patient.getStatusTiming() + "/"
+                    + patient.getTotalTiming() + "]"
+            );
+        }
+         */

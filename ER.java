@@ -6,7 +6,9 @@ import java.time.LocalDateTime;
 
 public class ER {
     private BlockingQueue<Patient> triageQueue;
-
+    /**
+     * The port the server is operating on
+     */
     private final int port = 8888;
 
     private List<Patient> patientList = new ArrayList<>();
@@ -22,15 +24,29 @@ public class ER {
     private final int MAJOR_CAPACITY = 5;
     private final int MINOR_CAPACITY = 10;
 
+    /**
+     * Returns the amount of values in the major list
+     * @return Major list size
+     */
     public synchronized int getMajorCount(){
         return major.size();
     }
+
+    /**
+     * Returns the amount of values in the minor list
+     * @return Minor list size
+     */
     public synchronized int getMinorCount(){
         return minor.size();
     }
+    /**
+     * Returns the amount of values in the limbo list
+     * @return Limbo list size
+     */
     public synchronized int getLimboCount(){
         return limbo.size();
     }
+
 
     public ER(){
         triageQueue = new LinkedBlockingQueue<>();
@@ -263,21 +279,11 @@ public class ER {
             e.printStackTrace();
         }
     }
+
     public boolean isRunning(){
         return running;
     }
     public synchronized void displayPatient(){
-        /*
-        System.out.println("ID: " + " Patient Name: " + " Status:  " + "     HOSPITAL DASHBOARD");
-        for(Patient patient : patientList){
-            System.out.println(patient.getDisplayID() + "   | "
-                    + patient.getFullName() + "  | "
-                    + patient.getStatus() + "  | ["
-                    + patient.getStatusTiming() + "/"
-                    + patient.getTotalTiming() + "]"
-            );
-        }
-         */
         System.out.println("======================= ER DASHBOARD ============================== \n PATIENT DETAILS ");
 
         for (Patient patient : patientList){
