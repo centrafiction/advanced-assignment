@@ -111,3 +111,5 @@ A part  I am proud of is having the ```LimboPatient``` wrapper class because it 
 of having it and ```Investigation``` allowed for easier access between the files as I wouldn't have to read long files to find the small issue
 I would need to change
 <br>
+I now have a better understanding of client-server communication and synchronisation between threads which will help me in the future with programming.
+Overall, I have a good understanding of how multiple parts of a large system work in tandem.
