@@ -97,7 +97,7 @@ The Virtual ER Simulation can only process the Injuries listed in the ``` Triage
 - Ankle Sprain
 - Fever
 
-The investigation times are simulated <br> so that it can be tested instead of having to <br> wait the real times a hospital would
+The investigation times are simulated so that it can be tested instead of having to wait the real times a hospital would
 ## 6. Self Reflection
 Working on this project has helped me improve my understanding of Java <br> 
 especially with multithreading, the use of socket connections and simultaneous data handling <br>
@@ -109,7 +109,7 @@ keep track of what parts I had already worked on and older versions to go back t
 <br>
 A part  I am proud of is having the ```LimboPatient``` wrapper class because it allows for the Limbo queue to be in effect but mainly I am proud it because
 of having it and ```Investigation``` allowed for easier access between the files as I wouldn't have to read long files to find the small issue
-I would need to change
+I would need to change <br>
 <br>
 I now have a better understanding of client-server communication and synchronisation between threads which will help me in the future with programming.
 Overall, I have a good understanding of how multiple parts of a large system work in tandem.
