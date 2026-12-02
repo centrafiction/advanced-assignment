@@ -103,7 +103,7 @@ Working on this project has helped me improve my understanding of Java <br>
 especially with multithreading, the use of socket connections and simultaneous data handling <br>
 <br>
 One of the most challenging parts was the ER class and getting the sockets working properly <br>
-as creating that whole file took way longer than I expected it would have since it has to pass a lot of stuff back and forth <br>
+as creating that whole file took way longer than I expected it would have since it has to pass a lot of stuff back and forth 
 and also has many methods to keep track of. Thankfully, having it on a github repository allowed me to <br>
 keep track of what parts I had already worked on and older versions to go back to when I broke a part of it. <br>
 A part  I am proud of is having the ```LimboPatient``` wrapper class because the Limbo queue be in effect but mainly I am proud it because <br>
