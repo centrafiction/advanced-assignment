@@ -22,10 +22,10 @@ public class Investigation implements Runnable {
         this.wing = wing;
     }
 
-    /**
-     *
-     */
     @Override
+    /**
+     * Executes the investigation simulation for the patient, determining outcome and duration based on injury type and random chance.
+     */
     public void run() {
         Random rand = new Random();
         int time = 0;
