@@ -51,7 +51,15 @@ public class ER {
         }
     }
     //Adds patient to the queue
-    public void addPatient(Patient patient){
+    public synchronized void addPatient(Patient patient){
+        for(Patient existing : patientList){
+            if(existing.getFullName().equalsIgnoreCase(patient.getFullName()) && existing.getDateOfBirth().equals(patient.getDateOfBirth())) {
+                System.out.println(patient.getFullName() + " already exists!");
+                return;
+            }
+        }
+
+
         patientList.add(patient);
         displayPatient();
         triageQueue.add(patient);
@@ -192,6 +200,8 @@ public class ER {
                     e.printStackTrace();
                 }
                 investigationWaiting();
+                clearScreen();
+                displayPatient();
                 dashboardThread.interrupt();
                 printStats();
             });
@@ -271,12 +281,15 @@ public class ER {
         System.out.println("======================= ER DASHBOARD ============================== \n PATIENT DETAILS ");
 
         for (Patient patient : patientList){
+            if(patient.getStatus() != "Discharged" || patient.getStatus() != "24-Hour Observation") {
+
                 System.out.println(patient.getDisplayID() + "   | "
                         + patient.getFullName() + "  | "
                         + patient.getStatus() + "  | ["
                         + patient.getStatusTiming() + "/"
                         + patient.getTotalTiming() + "]"
                 );
+            }
         }
         System.out.println("\n=================== AWAITING TRIAGE ============================");
 
@@ -312,12 +325,15 @@ public class ER {
         }
 
         System.out.println("\n=================== IN LIMBO ====================================");
-
+        System.out.println("Major wing capacity: " + major.size() + " / " + MAJOR_CAPACITY);
+        System.out.println("Minor capacity: " + minor.size() + " / " + MINOR_CAPACITY + "\n");
         for (Patient patient : patientList){
+
             if(patient.getStatus().equals("In Limbo")){
                 System.out.println(patient.getDisplayID() + "   | "
                         + patient.getFullName() + "  | "
-                        + patient.getStatus() + " |"
+                        + patient.getStatus() + " | "
+                        + patient.getWing()
                 );
             }
         }
@@ -385,8 +401,8 @@ public class ER {
         System.out.println("Number of patients seen today:        " + patientList.size());
         System.out.println("Number of patients in the Major Ward: " + majorCounter);
         System.out.println("Number of patients in the Minor Ward: " + minorCounter);
-        System.out.println("Average Major Ward Completion Time: " + majorAvgTime);
-        System.out.println("Average Minor Ward Completion Time: " + minorAvgTime);
+        System.out.printf("Average Major Ward Completion Time: %.3f%n", majorAvgTime);
+        System.out.printf("Average Minor Ward Completion Time: %.3f%n", minorAvgTime);
         System.out.println("Number of Limbo Incidents:          " + limboIncidents);
         System.out.println("Total time spent in limbo:          " + limboTotalTime);
     }

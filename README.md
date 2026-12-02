@@ -12,15 +12,15 @@ You must compile the program in the terminal before you run the program.
 ```
 
 ## 2. Class
-| Classes       | Purpose                                                                                                                         |
-|---------------|---------------------------------------------------------------------------------------------------------------------------------|
-| Patient       | Contains the Patient's information                                                                                              |
-| Investigation | Checks injury and gives out treatment outcome                                                                                   |
-| Ambulance     | Client connection that allows Patient to skip Triage                                                                            |
-| Reception     | Client connection that adds patients to the main server either from a file or from user input                                   |
-| Triage        | Tells the Reception about incoming patients, gets the patient seen and sent to the right ward                                   |
-| ER            | Server Connection that keeps track of the whole department, listens to Triage and Ambulance to know where to place the patients |
-| LimboPatient  | A wrapper class that checks if a patient is in Limbo                                                                            |
+| Classes       | Purpose                                                                                                                   |
+|---------------|---------------------------------------------------------------------------------------------------------------------------|
+| Patient       | Contains the Patient's information                                                                                        |
+| Investigation | Checks injury and gives out treatment outcome                                                                             |
+| Ambulance     | Client connection that allows Patient to skip Triage                                                                      |
+| Reception     | Client connection that adds patients to the main server either from a file or from user input                             |
+| Triage        | Tells the Reception about incoming patients, gets the patient seen and sent to the right ward                             |
+| ER            | Main server that keeps track of the whole department, listens to Triage and Ambulance to know where to place the patients |
+| LimboPatient  | A wrapper class that stores a Patient object along with the ward they are waiting to enter.                               |
     
     
 ## 3. Command Line Usage
@@ -84,5 +84,28 @@ You are able to input patient records directly into the Terminal. <br>
 Unlike Ambulance's input, date and time is separated by a space instead of T.
 
 ## 4. Notable Features
+- <b> Multithreading </b> - It allows three triage nurses to work on patients concurrently.
+- <b> Multiple Connections </b> - The server can handle multiple connections 
+- <b> Wing Management </b> - Patients are assigned to Major and Minor wings depending on their injury.
+- <b> Ambulance Admission </b> - Ambulance can admit Patients to wings by skipping the Triaging process.
+- <b> Limbo Queue </b> - Patients are placed in Limbo to wait for a cubicle when the cubicles are full while waiting.
+- <b> Final Statistics </b> - After the simulation ends, the server displays stats such as the patient numbers, Limbo information and average wing completion time.
 ## 5. Known Limitations
+The Virtual ER Simulation can only process the Injuries listed in the ``` Triage.java ``` file which are:
+- Chest Pain
+- Head Injury
+- Ankle Sprain
+- Fever
+
+The investigation times are simulated <br> so that it can be tested instead of having to <br> wait the real times a hospital would
 ## 6. Self Reflection
+Working on this project has helped me improve my understanding of Java <br> 
+especially with multithreading, the use of socket connections and simultaneous data handling <br>
+<br>
+One of the most challenging parts was the ER class and getting the sockets working properly <br>
+as creating that whole file took way longer than I expected it would have since it has to pass a lot of stuff back and forth <br>
+and also has many methods to keep track of. Thankfully, having it on a github repository allowed me to <br>
+keep track of what parts I had already worked on and older versions to go back to when I broke a part of it. <br>
+A part  I am proud of is having the ```LimboPatient``` wrapper class because the Limbo queue be in effect but mainly I am proud it because <br>
+of the 
+<br>

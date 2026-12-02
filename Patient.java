@@ -153,7 +153,7 @@ public class Patient {
 
     public void startLimbo() {
         limboStartTime = LocalDateTime.now();
-        limboEntrants = counter.incrementAndGet();
+        limboEntrants++;
     }
     public void finishLimbo() {
         if(limboStartTime != null){
